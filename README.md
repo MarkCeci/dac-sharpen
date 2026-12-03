@@ -2,7 +2,7 @@
 
 一个面向 Codex 的图片超分与清晰还原 skill。它帮助处理低分辨率图片、模糊文字与 Logo，并提供颜色、透明边缘、局部修复、检查和交付辅助工具。
 
-> **使用前请了解：**本仓库提供工作流程和脚本，不包含超分模型、图像生成服务、字体或图片素材。AI 重绘可能改变文字、标识与纹理；需要与可信原稿逐项核对，不能把推测细节视为原始事实。
+> **使用前请了解：**本仓库提供工作流程和脚本，不直接包含超分模型、图像生成服务、字体或图片素材。自动安装脚本可从官方来源下载超分程序和模型。AI 重绘可能改变文字、标识与纹理；需要与可信原稿逐项核对，不能把推测细节视为原始事实。
 
 ## 能做什么
 
@@ -23,10 +23,10 @@
 | 像素边界 SVG | NumPy |
 | 轮廓 SVG（可选） | OpenCV（`opencv-python-headless`） |
 | 字体对比（可选） | 系统或用户提供的字体；Fontconfig 的 `fc-query` 可辅助检查字符覆盖 |
-| Real-ESRGAN AI 超分与批处理（可选） | 另行安装兼容本机的 Real-ESRGAN NCNN 可执行程序、模型权重和可用的 GPU 后端 |
+| Real-ESRGAN AI 超分与批处理（可选） | 官方 Real-ESRGAN NCNN 程序及模型，可用自动安装脚本配置；还需要兼容的 GPU 后端 |
 | AI 图像重绘与生成式纹理增强（可选） | 当前 Codex 会话中可用的内置图像生成和编辑工具 |
 
-仓库不自动下载 Real-ESRGAN、权重或字体。请从 [Real-ESRGAN 官方仓库](https://github.com/xinntao/Real-ESRGAN)查阅对应平台的程序、模型和许可。GPU、驱动、系统和沙箱设置都可能影响能否运行。现有完整测试在 macOS、Python 3.9.6 上进行；Windows/Linux 尚未完成全面实测，部分测试使用 POSIX 可执行脚本。
+自动安装需要联网；字体和图像生成服务不随仓库提供。GPU、驱动、系统和沙箱设置都可能影响能否运行。外部模型及程序遵循其自身许可，详见 [Real-ESRGAN 官方仓库](https://github.com/xinntao/Real-ESRGAN)。现有完整测试在 macOS、Python 3.9.6 上进行；Windows/Linux 尚未完成全面实测，部分测试使用 POSIX 可执行脚本。
 
 脚本为避免静默损失画质，会拒绝高位深 PNG/TIFF、非 8 位或无法验证位深的 JPEG、无法确认位深的部分格式、多帧图像，以及无法安全用于 RGB 输出的色彩配置。需要处理这些源文件时请使用支持保留位深和色彩管理的工作流。
 
@@ -60,7 +60,21 @@ python3 -m venv .venv
 
 运行脚本时使用安装了依赖的 Python 解释器。虚拟环境本身不会自动成为 Codex 的运行环境，需要确保执行脚本时能够访问相应依赖。
 
-### 配置 Real-ESRGAN（可选）
+### 自动配置 Real-ESRGAN（可选）
+
+安装完上述 Python 依赖后，在克隆的仓库目录运行：
+
+```bash
+.venv/bin/python dac-sharpen/scripts/install_backend.py
+```
+
+Windows 请使用 `.venv\Scripts\python.exe` 代替 `.venv/bin/python`。脚本支持 macOS arm64/x86_64、Linux x86_64 和 Windows x86_64，会从官方 GitHub 发布页下载固定版本的程序与模型（约 45–52 MB），核对文件大小和 SHA-256，安装到 `~/.local/share/dac-sharpen/realesrgan/`，并运行合成小图推理。仓库中的固定哈希用于识别预期文件，并非上游签名认证。下载需要网络和足够磁盘空间；推理需要兼容的 GPU 与驱动。
+
+使用 `--install-dir` 可选择其他安装目录；之后通过 `--exe`、`--models` 或下述环境变量指定该目录。本安装器创建且文件未发生变化的安装会复用并重新测试；如果目录已有其他文件或安装文件发生变化，脚本会停止，不会有意覆盖。已有的手动安装可按下节直接配置。[上游程序及模型的许可](https://github.com/xinntao/Real-ESRGAN/blob/master/LICENSE)独立于本项目 MIT 许可。
+
+输出中的 `smoke_passed` 表示小图测试通过；`smoke_failed` 或 `error` 表示未完成可用性验证。`--skip-smoke` 仅用于暂时跳过测试，不能代表后端已可用。小图通过后仍需检查实际图片，尤其是文字与 Logo。
+
+### 使用已有 Real-ESRGAN
 
 准备可执行文件及其 `models` 目录后，可以通过 `--exe` 和 `--models` 指定路径，或设置 `DAC_SHARPEN_REALESRGAN` 与 `DAC_SHARPEN_MODELS` 环境变量。后端检查也会尝试 PATH 和 `~/.local/share/dac-sharpen/realesrgan/`。例如：
 

@@ -26,7 +26,8 @@ description: 放大图片、进行 AI 超分辨率与细节纹理恢复，并将
 
 ## 可用工具
 
-- skill 本身不打包超分程序或权重。使用 [后端检查脚本](scripts/check_backend.py) 检查本机程序、模型、倍率与可选的小样推理；先看 `--help`。检测到文件不代表 GPU 可用，成功推理也不能证明视觉准确性，须检查小样。可通过 `--exe`、`--models` 或环境变量 `DAC_SHARPEN_REALESRGAN`、`DAC_SHARPEN_MODELS` 指定程序和模型；脚本也会检查 PATH、持久目录 `~/.local/share/dac-sharpen/realesrgan/` 和本机临时路径。临时文件可能消失，不能假定其他机器也有。不自动下载模型。
+- skill 不打包超分程序或权重。需要本地 AI 超分且找不到可用后端时，用已安装 Pillow 的 Python 运行 [自动安装脚本](scripts/install_backend.py)：它下载固定版本的官方发布包，检查固定的 SHA-256 后安装到 `~/.local/share/dac-sharpen/realesrgan/`，并默认执行一次合成小图推理。下载需联网及当前环境允许的权限，已有不完整目录不会覆盖；检查 `--help` 和脚本报错。下载或推理失败时说明原因，不声称已可用。固定哈希用于识别预期文件，不代表上游签名认证。
+- 使用 [后端检查脚本](scripts/check_backend.py) 的 `--smoke` 检查本机程序、模型、倍率和小样推理。检测到文件不代表 GPU 可用，小样通过也不能证明视觉准确性，须检查实际图片。可通过 `--exe`、`--models` 或环境变量 `DAC_SHARPEN_REALESRGAN`、`DAC_SHARPEN_MODELS` 指定已有程序和模型；脚本也会检查 PATH、持久目录和本机临时路径。临时文件可能消失，不能假定其他机器也有。
 - Real-ESRGAN NCNN 的示例：`<程序> -i <输入> -o <输出.png> -m <models目录> -n realesrgan-x4plus -s 4`。照片和产品图可先尝试 `realesrgan-x4plus`，插画/动漫可试相应 anime 模型。模型的原生倍率必须与 `-s` 匹配：本机 NCNN 的 `realesrgan-x4plus` 使用 `-s 4`，不要直接指定 `-s 2` 或 `-s 3`，否则可能出现严重分块错位；需要 2× 可选有原生 2× 权重的 `realesr-animevideov3 -s 2`，或先做 4× 再缩到目标尺寸。先用代表性局部验证效果，以实际可用模型和程序为准。GPU、模型或权限不可用时如实说明，尝试环境中其他合适工具；若执行环境的沙箱阻止访问 GPU，遵循当前环境的授权流程后再重试，不擅自绕过系统安全设置。
 - 普通插值、锐化、去噪不是真正的 AI 超分；如仅能使用它们，应说明差异，不声称恢复了真实细节。工具不可用或结果不合要求时，说明限制并提供可选方案，不将失败的结果当成完成品。
 

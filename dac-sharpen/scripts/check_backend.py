@@ -28,8 +28,8 @@ def find_executable(value: str | None) -> Path | None:
     found = shutil.which("realesrgan-ncnn-vulkan")
     if found:
         return Path(found).resolve()
-    stable = (Path.home() / ".local/share/dac-sharpen/realesrgan"
-              / "realesrgan-ncnn-vulkan")
+    binary_name = "realesrgan-ncnn-vulkan.exe" if sys.platform == "win32" else "realesrgan-ncnn-vulkan"
+    stable = Path.home() / ".local/share/dac-sharpen/realesrgan" / binary_name
     if stable.is_file():
         return stable.resolve()
     cached = (Path.home() / ".codex/tmp/realesrgan-macos-20220424/bin"

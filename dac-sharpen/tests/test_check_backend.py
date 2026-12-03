@@ -1,11 +1,13 @@
 """Exercise backend discovery and smoke tests without a GPU or real model weights."""
 import json
+import importlib.util
 import os
 from pathlib import Path
 import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 
 SCRIPT = Path(__file__).resolve().parents[1] / "scripts" / "check_backend.py"
@@ -81,6 +83,19 @@ class BackendCheckTest(unittest.TestCase):
         self.assertEqual(report["status"], "error")
         self.assertTrue(any(x.endswith(".bin") for x in report["missing_files"]))
         self.assertNotIn("smoke", report)
+
+    def test_discovers_windows_installed_executable(self):
+        spec = importlib.util.spec_from_file_location("check_backend_discovery_test", SCRIPT)
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        installed = self.root / ".local/share/dac-sharpen/realesrgan/realesrgan-ncnn-vulkan.exe"
+        installed.parent.mkdir(parents=True)
+        installed.touch()
+        with mock.patch.object(module.Path, "home", return_value=self.root), \
+             mock.patch.object(module.shutil, "which", return_value=None), \
+             mock.patch.object(module.sys, "platform", "win32"), \
+             mock.patch.dict(os.environ, {"DAC_SHARPEN_REALESRGAN": ""}):
+            self.assertEqual(module.find_executable(None), installed.resolve())
 
 
 if __name__ == "__main__":
