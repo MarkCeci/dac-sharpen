@@ -1,0 +1,4 @@
+interface:
+  display_name: "dac-sharpen"
+  short_description: "图片超分与清晰重绘，局部修复、字体匹配及批量物料导出"
+  default_prompt: "请使用 $dac-sharpen 还原图片，检查文字、Logo、颜色和边缘，并按用途导出。"
